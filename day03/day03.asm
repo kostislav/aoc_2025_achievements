@@ -1,7 +1,14 @@
 section .data
     SYS_WRITE equ 1
+    SYS_OPEN equ 2
+    SYS_CLOSE equ 3
+    SYS_LSEEK equ 8
     SYS_EXIT equ 60
+
     STDOUT equ 1
+    READ_ONLY equ 0
+    SEEK_END equ 2
+    
     LF equ 10
 
 section .text
@@ -12,14 +19,26 @@ _start:
     pop rsi  ; program name
     pop rsi  ; arg 1
 
-    xor rax, rax
-_counting:
-    cmp byte [rsi + rax], 0
-    je _counting_done
-    inc rax
-    jmp _counting
-_counting_done:
+    mov rax, SYS_OPEN
+    mov rdi, rsi
+    mov rsi, READ_ONLY
+    syscall
+    mov r8, rax
+
+    mov rax, SYS_LSEEK
+    mov rdi, r8
+    mov rsi, 0
+    mov rdx, SEEK_END
+    syscall
+    mov r9, rax
+
+    ; TODO seek back?
+
+    mov rax, SYS_CLOSE
+    mov rdi, r8
+    syscall
     
+    mov rax, r9
     ; convert single digit in rax to string
     mov rcx, rsp
     sub rsp, 20
