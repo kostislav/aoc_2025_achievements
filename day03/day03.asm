@@ -39,7 +39,21 @@ _start:
     syscall
     
     mov rax, r9
-    ; convert single digit in rax to string
+    call _print_number
+    mov rax, r9
+    call _print_number
+            
+    ; exit
+    mov rax, SYS_EXIT
+    xor rdi, rdi  ; exit code 0
+    syscall
+
+
+; convert number in rax to string and print it
+_print_number:
+    push rbp
+    mov rbp, rsp
+
     mov rcx, rsp
     sub rsp, 20
     mov dl, LF
@@ -66,9 +80,6 @@ _formatting:
     sub rdx, rcx
     syscall
 
-    add rsp, 20
-          
-    ; exit
-    mov rax, SYS_EXIT
-    xor rdi, rdi  ; exit code 0
-    syscall
+    mov rsp, rbp
+    pop rbp
+    ret
