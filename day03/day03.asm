@@ -4,38 +4,50 @@ section .data
     STDOUT equ 1
     LF equ 10
 
-    newline:  db LF
-
 section .text
     global _start
 
-_start:   
+_start:
     pop rsi  ; argc
     pop rsi  ; program name
     pop rsi  ; arg 1
 
-    xor rdx, rdx
+    xor rax, rax
 _counting:
-    cmp byte [rsi + rdx], 0
+    cmp byte [rsi + rax], 0
     je _counting_done
-    inc rdx
+    inc rax
     jmp _counting
 _counting_done:
     
-    ; convert single digit in rdx to string
-    sub rsp, 2
-    add rdx, '0'
-    mov [rsp], dl
-    mov al, LF
-    mov [rsp + 1], al
+    ; convert single digit in rax to string
+    mov rcx, rsp
+    sub rsp, 20
+    mov dl, LF
+    dec rcx
+    mov [rcx], dl
 
+    mov rbx, 10
+
+_formatting:
+    xor rdx, rdx
+    div rbx
+    add rdx, '0'
+    dec rcx
+    mov [rcx], dl
+    cmp rax, 0
+    jne _formatting
+
+    ;print it
     mov rax, SYS_WRITE
     mov rdi, STDOUT
-    mov rsi, rsp
-    mov rdx, 2
+    mov rsi, rcx
+    mov rdx, rsp
+    add rdx, 20
+    sub rdx, rcx
     syscall
 
-    add rsp, 2
+    add rsp, 20
           
     ; exit
     mov rax, SYS_EXIT
