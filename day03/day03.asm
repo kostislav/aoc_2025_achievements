@@ -27,40 +27,67 @@ _start:
     mov rdi, rsi  ; path
     mov rsi, READ_ONLY
     syscall
-    mov r11, rax
-    ; r11 now contains the file handle
+    mov r12, rax
+    ; r12 now contains the file handle
 
     ; get file size
     mov rax, SYS_LSEEK
-    mov rdi, r11  ; fd
+    mov rdi, r12  ; fd
     mov rsi, 0  ; offset
     mov rdx, SEEK_END
     syscall
-    mov r12, rax
-    ; r12 now contains the file size
+    mov r13, rax
+    ; r13 now contains the file size
 
     ; map the file into memory
     mov rax, SYS_MMAP
     xor rdi, rdi  ; address (0 means the OS picks some)
-    mov rsi, r12  ; length
+    mov rsi, r13  ; length
     mov rdx, PROT_READ
     mov r10, MAP_PRIVATE
-    mov r8, r11  ; fd
+    mov r8, r12  ; fd
     xor r9, r9  ; offset
     syscall
-    mov r13, rax  ; r12 now contains a pointer to the file data
+    mov r14, rax  ; r14 now contains a pointer to the file data
 
+    ; close the file descriptor - mmap doesn't need it anymore
     mov rax, SYS_CLOSE
-    mov rdi, r11
+    mov rdi, r12
     syscall
 
-    ; print the whole file
-    mov rax, SYS_WRITE
-    mov rdi, STDOUT
-    mov rsi, r13
-    mov rdx, r12
-    syscall
-              
+    ; now we can finally start solving the puzzle
+
+    xor rax, rax  ; rax will hold the result
+    mov r15, r14
+    add r15, r13  ; r15 is a pointer to the end of the file
+    mov rbx, r14
+
+_process_line:
+    xor rcx, rcx  ; rcx will hold the line length
+
+_find_line_length:
+    cmp byte [rbx], LF
+    je _line_length_found
+    inc rcx
+    inc rbx
+    jmp _find_line_length
+_line_length_found:
+    inc rbx
+;    xor rdx, rdx  ; rdx will hold the total for this line
+;    mov rsi, rbx
+;    sub rsi, rcx  ; rsi will hold the start of the remaining line
+;
+;    mov dl, [rsi]
+;    sub dl, '0'
+;    inc rsi
+    ; TODO
+
+;    add rax, rdx
+    cmp rbx, r15
+    jne _process_line
+
+    call _print_number
+            
     ; exit
     mov rax, SYS_EXIT
     xor rdi, rdi  ; exit code 0
