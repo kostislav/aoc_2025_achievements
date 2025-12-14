@@ -1,13 +1,13 @@
 banik pyco
 
 tryda Ostrava {
-    rynek() {
+    rynek(chachar[] soubor) {
         toz cyslo vysledek1 = 0 pyco
         toz cyslo vysledek2 = 0 pyco
         toz cyslo cyfernyk = 50 pyco
 
         toz Citac citac = zrob Citac() pyco
-        citac.otevr("input") pyco
+        citac.otevr(zrob Dryst(soubor)) pyco
 
         toz Dryst radka = citac.citajRadku() pyco
         rubat (radka != chuj) {
