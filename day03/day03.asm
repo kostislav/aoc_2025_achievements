@@ -60,30 +60,51 @@ _start:
     xor rax, rax  ; rax will hold the result
     mov r15, r14
     add r15, r13  ; r15 is a pointer to the end of the file
-    mov rbx, r14
 
 _process_line:
-    xor rcx, rcx  ; rcx will hold the line length
+    mov rcx, r14  ; rcx will eventually hold the pointer to the end of the line
 
 _find_line_length:
-    cmp byte [rbx], LF
+    cmp byte [rcx], LF
     je _line_length_found
     inc rcx
-    inc rbx
     jmp _find_line_length
 _line_length_found:
-    inc rbx
-;    xor rdx, rdx  ; rdx will hold the total for this line
-;    mov rsi, rbx
-;    sub rsi, rcx  ; rsi will hold the start of the remaining line
-;
-;    mov dl, [rsi]
-;    sub dl, '0'
-;    inc rsi
-    ; TODO
+    xor r11, r11  ; r11 will hold the total for this line
+    mov rsi, r14  ; rsi will hold the start of the remaining line
 
-;    add rax, rdx
-    cmp rbx, r15
+    xor r8, r8  ; r8 will hold the digit counter
+_find_digit:
+
+    mov dl, [rsi]
+    inc rsi
+    
+    mov r9, rsi
+    mov r10, r14
+    add r10, r8
+    inc r10
+    sub r10, 12
+
+_find_largest:
+    cmp [r9], dl
+    jle _not_greater
+    mov dl, [r9]
+    mov rsi, r9
+    inc rsi
+_not_greater:
+
+    mul r11, 10
+    sub rdx, '0'
+    add r11, rdx
+
+    inc r8
+    cmp r8, 12
+    jne _find_digit
+
+    add rax, rdx
+
+    mov r14, rcx
+    cmp r14, r15
     jne _process_line
 
     call _print_number
@@ -98,6 +119,11 @@ _line_length_found:
 _print_number:
     push rbp
     mov rbp, rsp
+    push rax
+    push rcx
+    push rdx
+    push rdi
+    push rsi
 
     mov rcx, rsp
     sub rsp, 20
@@ -125,6 +151,11 @@ _formatting:
     sub rdx, rcx
     syscall
 
+    pop rsi
+    pop rdi
+    pop rdx
+    pop rcx
+    pop rax
     mov rsp, rbp
     pop rbp
     ret
