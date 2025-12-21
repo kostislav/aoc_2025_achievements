@@ -76,7 +76,7 @@ _line_length_found:
     xor r8, r8  ; r8 will hold the digit counter
     mov r10, rcx
     inc r10
-    sub r10, 2  ; r10 points to after the last digit that should be considered for the current iteration
+    sub r10, 12  ; r10 points to after the last digit that should be considered for the current iteration
 
 _find_digit:
 
@@ -95,14 +95,14 @@ _not_greater:
     cmp r9, r10
     jl _find_largest
 
-    mov edx, 10
-    mul edx
+    mov rdx, 10
+    mul rdx
     sub rbx, '0'
     add rax, rbx
 
     inc r8
     inc r10
-    cmp r8, 2  ; TODO
+    cmp r8, 12  ; TODO
     jne _find_digit
 
     add r12, rax
