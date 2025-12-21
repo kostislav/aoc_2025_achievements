@@ -57,7 +57,7 @@ _start:
 
     ; now we can finally start solving the puzzle
 
-    xor rax, rax  ; rax will hold the result
+    xor r12, r12  ; r12 will hold the result
     mov r15, r14
     add r15, r13  ; r15 is a pointer to the end of the file
 
@@ -70,43 +70,49 @@ _find_line_length:
     inc rcx
     jmp _find_line_length
 _line_length_found:
-    xor r11, r11  ; r11 will hold the total for this line
+    xor rax, rax  ; rax will hold the total for this line
     mov rsi, r14  ; rsi will hold the start of the remaining line
 
     xor r8, r8  ; r8 will hold the digit counter
+    mov r10, rcx
+    inc r10
+    sub r10, 2  ; r10 points to after the last digit that should be considered for the current iteration
+
 _find_digit:
 
-    mov dl, [rsi]
-    inc rsi
-    
-    mov r9, rsi
-    mov r10, r14
-    add r10, r8
-    inc r10
-    sub r10, 12
+    mov bl, '0' - 1
+    mov r9, rsi  ; r9 points to the currently evaluated digit
 
 _find_largest:
-    cmp [r9], dl
+    cmp [r9], bl
     jle _not_greater
-    mov dl, [r9]
+    mov bl, [r9]  ; the evaluated digit is greater than the previous max
     mov rsi, r9
     inc rsi
 _not_greater:
 
-    mul r11, 10
-    sub rdx, '0'
-    add r11, rdx
+    inc r9
+    cmp r9, r10
+    jl _find_largest
+
+    mov edx, 10
+    mul edx
+    sub rbx, '0'
+    add rax, rbx
 
     inc r8
-    cmp r8, 12
+    inc r10
+    cmp r8, 2  ; TODO
     jne _find_digit
 
-    add rax, rdx
+    add r12, rax
 
     mov r14, rcx
+    inc r14  ; skip the LF
     cmp r14, r15
     jne _process_line
 
+    mov rax, r12
     call _print_number
             
     ; exit
@@ -124,6 +130,7 @@ _print_number:
     push rdx
     push rdi
     push rsi
+    push r11
 
     mov rcx, rsp
     sub rsp, 20
@@ -151,6 +158,7 @@ _formatting:
     sub rdx, rcx
     syscall
 
+    pop r11
     pop rsi
     pop rdi
     pop rdx
