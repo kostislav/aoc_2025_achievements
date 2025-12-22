@@ -13,6 +13,8 @@ section .data
     MAP_PRIVATE equ 2
     
     LF equ 10
+    PART_1 db 'part1: '
+    PART_2 db 'part2: '
 
 section .text
     global _start
@@ -55,12 +57,24 @@ _start:
     mov rdi, r12
     syscall
 
+    mov rax, SYS_WRITE
+    mov rdi, STDOUT
+    mov rsi, PART_1
+    mov rdx, 7
+    syscall
+
     push r14
     push r13
     mov r11, 2
     call _solve
     pop r13
     pop r14
+
+    mov rax, SYS_WRITE
+    mov rdi, STDOUT
+    mov rsi, PART_2
+    mov rdx, 7
+    syscall
 
     mov r11, 12
     call _solve
