@@ -55,7 +55,27 @@ _start:
     mov rdi, r12
     syscall
 
-    ; now we can finally start solving the puzzle
+    push r14
+    push r13
+    mov r11, 2
+    call _solve
+    pop r13
+    pop r14
+
+    mov r11, 12
+    call _solve
+
+    ; exit
+    mov rax, SYS_EXIT
+    xor rdi, rdi  ; exit code 0
+    syscall
+
+
+_solve:
+    ; args:
+    ; r14 start of file
+    ; r13 file size
+    ; r11 number of digits
 
     xor r12, r12  ; r12 will hold the result
     mov r15, r14
@@ -76,7 +96,7 @@ _line_length_found:
     xor r8, r8  ; r8 will hold the digit counter
     mov r10, rcx
     inc r10
-    sub r10, 12  ; r10 points to after the last digit that should be considered for the current iteration
+    sub r10, r11  ; r10 points to after the last digit that should be considered for the current iteration
 
 _find_digit:
 
@@ -102,7 +122,7 @@ _not_greater:
 
     inc r8
     inc r10
-    cmp r8, 12  ; TODO
+    cmp r8, r11
     jne _find_digit
 
     add r12, rax
@@ -114,11 +134,8 @@ _not_greater:
 
     mov rax, r12
     call _print_number
-            
-    ; exit
-    mov rax, SYS_EXIT
-    xor rdi, rdi  ; exit code 0
-    syscall
+    
+    ret
 
 
 ; convert number in rax to string and print it
