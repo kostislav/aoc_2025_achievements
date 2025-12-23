@@ -57,7 +57,7 @@ function main(string $filename) {
     $part_1_result = part_1($data);
     print("part1: {$part_1_result}\n");
     $part_2_result = part_2($data);
-    print("part1: {$part_2_result}\n");
+    print("part4: {$part_2_result}\n");
 }
 
 main($argv[1]);
