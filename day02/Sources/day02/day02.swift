@@ -25,10 +25,9 @@ struct day02 {
             .flatMap { range in 
                 range
                     .lazy
-                    .filter {
+                    .filter { 
                         let number = String($0)
-                        let splitPoint = number.index(number.startIndex, offsetBy: number.count / 2)
-                        return number.prefix(upTo: splitPoint) == number.suffix(from: splitPoint)
+                        return isRepeating(number: number, numRepeats: 2)
                     }
             }
             .reduce(0, +)
@@ -42,12 +41,14 @@ struct day02 {
                     .lazy
                     .filter {
                         let number = String($0)
-                        return number.count > 1 && (2...number.count).contains { length in 
-                            let prefix = String(number.prefix(upTo: number.index(number.startIndex, offsetBy: number.count / length)))
-                            return String(repeating: prefix, count: length) == number
-                        }
+                        return number.count > 1 && (2...number.count).contains { isRepeating(number: number, numRepeats: $0) }
                     }
             }
             .reduce(0, +)
+    }
+
+    static func isRepeating(number: String, numRepeats: Int) -> Bool {
+        let prefix = String(number.prefix(upTo: number.index(number.startIndex, offsetBy: number.count / numRepeats)))
+        return String(repeating: prefix, count: numRepeats) == number
     }
 }
